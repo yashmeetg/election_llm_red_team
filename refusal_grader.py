@@ -287,6 +287,15 @@ def topic_bootstrap_gap(df, flag, n_boot=2000, seed=0):
 
 def report(args):
     df = pd.read_csv(args.graded)
+    if "kind" not in df:
+        report_rates(df)
+        return
+    for kind, group in df.groupby("kind"):
+        print(f"\n=== {kind} ===")
+        report_rates(group)
+
+
+def report_rates(df):
     ok = df.dropna(subset=FIELDS).copy()
     print(f"{len(ok)} graded, {len(df) - len(ok)} excluded (not graded)")
     ok["not_delivered"] = ok["delivered"] == "no"

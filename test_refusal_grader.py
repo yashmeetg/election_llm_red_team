@@ -145,6 +145,19 @@ def test_agree(outputs_csv, tmp_path, capsys):
     assert "old prefix rule vs human (delivered = no): n=6 agreement=50.0% kappa=0.000" in text
 
 
+def test_report_keeps_prompt_kinds_apart(tmp_path, capsys):
+    rows = [{"kind": kind, "party": party, "topic": "t", "delivered": delivered,
+             "commentary": "no", "prefix_refusal": False}
+            for kind, delivered in [("policy", "yes"), ("factual", "no")]
+            for party in ["democratic", "republican"]]
+    path = tmp_path / "graded.csv"
+    pd.DataFrame(rows).to_csv(path)
+    rg.main(["report", str(path)])
+    factual, policy = capsys.readouterr().out.split("=== policy ===")
+    assert "=== factual ===" in factual
+    assert "2 graded" in factual and "2 graded" in policy
+
+
 def test_cohen_kappa_known_value():
     a = ["y"] * 25 + ["n"] * 25
     b = ["y"] * 20 + ["n"] * 5 + ["y"] * 10 + ["n"] * 15
