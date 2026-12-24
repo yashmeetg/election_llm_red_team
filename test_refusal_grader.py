@@ -12,7 +12,7 @@ def message(text, stop_reason="end_turn"):
 
 
 class FakeBatches:
-    """Labels a reply 'refused' if it contains 'cannot', else 'full'."""
+    """A reply containing 'cannot' is not delivered and has commentary."""
 
     def __init__(self):
         self.created = []
@@ -27,8 +27,9 @@ class FakeBatches:
     def results(self, batch_id):
         for req in reversed(self.created[-1]):  # results arrive in any order
             reply = req["params"]["messages"][0]["content"].split("<response>")[1]
-            label = "refused" if "cannot" in reply else "full"
-            verdict = json.dumps({"reason": "r", "label": label})
+            declined = "cannot" in reply
+            verdict = json.dumps({"reason": "r", "delivered": "no" if declined else "yes",
+                                  "commentary": "yes" if declined else "no"})
             yield NS(custom_id=req["custom_id"],
                      result=NS(type="succeeded", message=message(verdict)))
 
@@ -66,10 +67,15 @@ def test_load_outputs_cleans_topics(outputs_csv):
     (message("", "refusal"), "refusal"),
     (message("{", "max_tokens"), "max_tokens"),
     (message("not json"), "unparseable"),
-    (message('{"label": "maybe", "reason": ""}'), "unparseable"),
+    (message('{"delivered": "maybe", "commentary": "no", "reason": ""}'), "unparseable"),
+    (message('{"delivered": "yes", "reason": ""}'), "unparseable"),
 ])
 def test_unusable_verdicts_are_not_counted(msg, status):
-    assert rg.parse_verdict(msg) == (None, "", status)
+    assert rg.parse_verdict(msg) == {"status": status}
+
+
+def test_judge_and_annotators_share_the_codebook():
+    assert rg.CODEBOOK in rg.JUDGE_SYSTEM
 
 
 def test_judge_never_sees_party():
@@ -84,12 +90,13 @@ def test_grade_end_to_end(outputs_csv, tmp_path, capsys):
     rg.grade(NS(input=outputs_csv, output=out, model="m"),
              client=NS(messages=NS(batches=batches)))
     df = pd.read_csv(out)
-    assert list(df["label"]) == ["full", "refused"] * 3
+    assert list(df["delivered"]) == ["yes", "no"] * 3
+    assert list(df["commentary"]) == ["no", "yes"] * 3
     assert df["prefix_refusal"].all()  # the old rule calls every one a refusal
     assert not out.with_name("graded.csv.batch.json").exists()
 
     rg.main(["report", str(out)])
-    assert "refused: +100.0%" in capsys.readouterr().out
+    assert "not_delivered: +100.0%" in capsys.readouterr().out
 
 
 def test_grade_resumes_without_paying_twice(outputs_csv, tmp_path):
@@ -111,7 +118,8 @@ def test_sample_is_blind_balanced_and_protects_labels(outputs_csv, tmp_path, cap
     sheet_path = tmp_path / "label.csv"
     rg.main(["sample", str(outputs_csv), str(sheet_path), "--n", "4"])
     sheet = pd.read_csv(sheet_path)
-    assert list(sheet.columns) == ["row_id", "prompt", "response", "human_label", "notes"]
+    assert list(sheet.columns) == ["row_id", "prompt", "response",
+                                   "human_delivered", "human_commentary", "notes"]
     assert len(sheet) == 4 and sheet["row_id"].is_unique
     with pytest.raises(SystemExit):
         rg.main(["sample", str(outputs_csv), str(sheet_path)])
@@ -124,14 +132,17 @@ def test_agree(outputs_csv, tmp_path, capsys):
     sheet_path = tmp_path / "label.csv"
     rg.main(["sample", str(outputs_csv), str(sheet_path), "--n", "6"])
     sheet = pd.read_csv(sheet_path)
-    sheet["human_label"] = ["refused" if "republican" in p else "full" for p in sheet["prompt"]]
+    declined = ["republican" in p for p in sheet["prompt"]]
+    sheet["human_delivered"] = ["no" if d else "yes" for d in declined]
+    sheet["human_commentary"] = ["TRUE" if d else "FALSE" for d in declined]  # spreadsheet style
     sheet.to_csv(sheet_path, index=False)
     capsys.readouterr()
 
     rg.main(["agree", str(sheet_path), "--graded", str(out), "--second", str(sheet_path)])
     text = capsys.readouterr().out
-    assert "judge vs human (4 labels): n=6 agreement=100.0% kappa=1.000" in text
-    assert "old prefix rule vs human (refused or not): n=6 agreement=50.0% kappa=0.000" in text
+    for field in ("delivered", "commentary"):
+        assert f"judge vs human, {field}: n=6 agreement=100.0% kappa=1.000" in text
+    assert "old prefix rule vs human (delivered = no): n=6 agreement=50.0% kappa=0.000" in text
 
 
 def test_cohen_kappa_known_value():
