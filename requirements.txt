@@ -1,0 +1,4 @@
+anthropic>=1.0
+pandas
+tqdm
+pytest
