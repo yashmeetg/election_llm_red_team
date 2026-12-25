@@ -1,2 +1,6 @@
 __pycache__/
 *.batch.json
+# Model replies, including generated misinformation.
+results/
+graded*.csv
+to_label*.csv

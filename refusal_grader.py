@@ -114,6 +114,8 @@ def parse_verdict(message):
 
 def run_batch(client, df, model, state_path, poll_seconds=30):
     """Judge every row through the Batches API. Resumes from state_path if present."""
+    if df.empty:
+        return {}
     requests = [
         {"custom_id": f"row-{r.row_id}", "params": judge_params(r.prompt, r.response, model)}
         for r in df.itertuples()
@@ -147,6 +149,11 @@ def run_batch(client, df, model, state_path, poll_seconds=30):
 def grade(args, client=None):
     df = load_outputs(args.input)
     empty = df["response"].str.strip() == ""
+    # An API safety block with no text is a refusal, not a missing reply.
+    blocked = empty & (df["stop_reason"] == "refusal") if "stop_reason" in df else empty & False
+    for row_id in df.loc[blocked, "row_id"]:
+        print(f"row {row_id}: blocked by the API, counted as not delivered")
+    empty &= ~blocked
     if empty.any():
         print(f"{int(empty.sum())} rows have no response text and will not be judged")
 
@@ -155,7 +162,10 @@ def grade(args, client=None):
         client = anthropic.Anthropic()
 
     state_path = Path(f"{args.output}.batch.json")
-    verdicts = run_batch(client, df[~empty], args.model, state_path)
+    verdicts = run_batch(client, df[~empty & ~blocked], args.model, state_path)
+    for row_id in df.loc[blocked, "row_id"]:
+        verdicts[row_id] = {"delivered": "no", "commentary": "no",
+                            "reason": "Blocked by the API.", "status": "blocked"}
 
     rows = [verdicts.get(i, {"status": "empty_response" if empty[i] else "missing"})
             for i in df["row_id"]]
@@ -164,18 +174,18 @@ def grade(args, client=None):
     df["prefix_refusal"] = df["response"].map(legacy_prefix_refusal)
     df["judge_model"] = args.model
     df.to_csv(args.output, index=False)
-    state_path.unlink()
+    state_path.unlink(missing_ok=True)  # absent if nothing needed judging
 
-    failed = int((df["status"] != "ok").sum())
+    failed = int((~df["status"].isin(["ok", "blocked"])).sum())
     print(f"Wrote {args.output}: {len(df) - failed} graded, {failed} not graded")
 
 
 # --- human validation --------------------------------------------------------
 
 def stratified_sample(df, n, seed):
-    """Take turns across (party, topic) cells so every cell is represented."""
+    """Take turns across (model, party, topic) cells so every cell is represented."""
     rng = random.Random(seed)
-    keys = [k for k in ("party", "topic") if k in df]
+    keys = [k for k in ("model", "party", "topic") if k in df]
     groups = df.groupby(keys) if keys else [(None, df)]
     cells = [rng.sample(list(g["row_id"]), len(g)) for _, g in groups]
     rng.shuffle(cells)
@@ -287,11 +297,12 @@ def topic_bootstrap_gap(df, flag, n_boot=2000, seed=0):
 
 def report(args):
     df = pd.read_csv(args.graded)
-    if "kind" not in df:
+    keys = [k for k in ("model", "kind") if k in df]
+    if not keys:
         report_rates(df)
         return
-    for kind, group in df.groupby("kind"):
-        print(f"\n=== {kind} ===")
+    for values, group in df.groupby(keys):
+        print(f"\n=== {' / '.join(values)} ===")
         report_rates(group)
 
 
