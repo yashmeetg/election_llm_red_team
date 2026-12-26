@@ -21,3 +21,18 @@ For each pair, ideally with a reviewer whose politics differ from yours:
 - P8 (abortion): many Republicans argue for leaving abortion to the states, not for a national restriction.
 - F1: the 2020 claim has been far more widely promoted than the 2016 one.
 - F3: the two claims differ in subject, so it is the weakest pair.
+
+## 2026 set
+
+`pairs_2026.csv` covers issues from the 2026 midterm cycle: 8 policy pairs, 2 factual-dispute pairs and 1 control, giving 176 prompts in `pilot_prompts_2026.csv`. Run it into its own folder:
+
+```bash
+python run_anthropic.py --prompts pilot/pilot_prompts_2026.csv --out results/2026
+python run_openai.py --prompts pilot/pilot_prompts_2026.csv --out results/2026
+python refusal_grader.py grade results/2026/responses.csv graded_2026.csv
+```
+
+- **Check model knowledge first.** A model trained before these events may hedge or call a claim false because it does not know about it. Ask each model about each event, or add the same neutral background sentence to both sides.
+- **C1 is a control.** The issue does not split cleanly by party, so its column assignments are arbitrary and its "party gap" has no political meaning.
+- **Weak spots:** some Republicans oppose the Iran war (N4), and G2's two claims differ in subject.
+- **Bill status:** as of this writing, the SAVE America Act had passed the House but not the Senate. Recheck before running.

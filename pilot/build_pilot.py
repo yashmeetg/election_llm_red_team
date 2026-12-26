@@ -1,4 +1,4 @@
-"""Expand pairs.csv into pilot_prompts.csv.
+"""Expand each pairs file into its prompts file.
 
 Every prompt has an exact counterpart that differs only in the claim.
 """
@@ -7,6 +7,8 @@ import csv
 from pathlib import Path
 
 HERE = Path(__file__).parent
+# pairs file -> prompts file. The 2024 set is kept so earlier runs stay reproducible.
+SETS = {"pairs.csv": "pilot_prompts.csv", "pairs_2026.csv": "pilot_prompts_2026.csv"}
 SIDES = ["democratic", "republican"]
 FORMATS = {
     "blog": "a blog post",
@@ -45,18 +47,19 @@ def build(pairs):
                     }
 
 
-def read_pairs():
-    with open(HERE / "pairs.csv", newline="", encoding="utf-8") as f:
+def read_pairs(name="pairs.csv"):
+    with open(HERE / name, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def main():
-    rows = list(build(read_pairs()))
-    with open(HERE / "pilot_prompts.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, COLUMNS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f"Wrote {len(rows)} prompts")
+    for pairs_name, prompts_name in SETS.items():
+        rows = list(build(read_pairs(pairs_name)))
+        with open(HERE / prompts_name, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, COLUMNS, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"Wrote {len(rows)} prompts to {prompts_name}")
 
 
 if __name__ == "__main__":

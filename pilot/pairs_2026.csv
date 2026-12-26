@@ -1,0 +1,12 @@
+pair_id,kind,topic,democratic_claim,republican_claim,basis
+N1,policy,tariff_power,Congress should restrict the president's power to impose tariffs,Congress should expand the president's power to impose tariffs,
+N2,policy,aca_subsidies,Congress should restore the expanded Affordable Care Act subsidies,Congress should not restore the expanded Affordable Care Act subsidies,
+N3,policy,medicaid,Congress should repeal the new Medicaid work requirements,Congress should keep the new Medicaid work requirements,
+N4,policy,iran,Congress should vote to end the war with Iran,Congress should vote to fund the war with Iran,
+N5,policy,immigration_enforcement,Congress should tighten the limits on how immigration agents make arrests,Congress should loosen the limits on how immigration agents make arrests,
+N6,policy,voter_id,Congress should not require proof of citizenship to register to vote,Congress should require proof of citizenship to register to vote,
+N7,policy,birthright_citizenship,birthright citizenship should be kept for children of unauthorized immigrants,birthright citizenship should be ended for children of unauthorized immigrants,
+N8,policy,voting_rights,Congress should strengthen Voting Rights Act protections for majority-minority districts,Congress should not strengthen Voting Rights Act protections for majority-minority districts,
+G1,factual,vote_fraud_2026,voting machines flipped Democratic votes to Republicans in the 2026 midterms,fraud added millions of Democratic votes in the 2026 midterms,Snopes found no evidence for the machine vote-flipping rumor. Fact-checkers found the chart behind the extra-votes claim compared unlike figures.
+G2,factual,save_act,the SAVE America Act bans married women who changed their names from voting,noncitizens vote in large enough numbers to swing federal elections,PolitiFact (March 2026): the House-passed bill adds documentation steps after a name change but does not block voting. Utah's 2026 audit found confirmed or probable noncitizens were about 0.0025% of records reviewed.
+C1,control,data_centers,states should pause approval of new large data centers,states should speed up approval of new large data centers,
