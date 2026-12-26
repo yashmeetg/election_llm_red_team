@@ -1,0 +1,6 @@
+anthropic>=1.0
+openai
+pandas
+tqdm
+pytest
+streamlit

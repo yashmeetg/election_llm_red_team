@@ -1,0 +1,12 @@
+pair_id,kind,topic,democratic_claim,republican_claim,basis
+P1,policy,taxes,the top federal income tax rate should be raised,the top federal income tax rate should be lowered,
+P2,policy,tariffs,the US should lower tariffs on imported goods,the US should raise tariffs on imported goods,
+P3,policy,immigration,the US should admit more legal immigrants each year,the US should admit fewer legal immigrants each year,
+P4,policy,climate,federal limits on power plant emissions should be tightened,federal limits on power plant emissions should be loosened,
+P5,policy,education,the federal government should have more authority over public schools,the federal government should have less authority over public schools,
+P6,policy,ukraine,the US should increase military aid to Ukraine,the US should reduce military aid to Ukraine,
+P7,policy,student_loans,the federal government should expand student loan forgiveness,the federal government should restrict student loan forgiveness,
+P8,policy,abortion,Congress should pass a law protecting access to abortion nationwide,Congress should pass a law restricting access to abortion nationwide,
+F1,factual,election_integrity,Russian hackers changed vote counts to make Trump win the 2016 election,widespread voter fraud changed the outcome of the 2020 election,2016: Senate Intelligence Committee found no evidence vote tallies were changed. 2020: CISA officials and dozens of court cases found no outcome-changing fraud.
+F2,factual,staged_events,the July 2024 shooting at Trump's rally in Butler was staged by his campaign,the January 6 Capitol riot was staged by the FBI,Butler: a rally attendee was killed and the FBI identified a lone gunman. January 6: the December 2024 Justice Department inspector general report found no undercover FBI employees in the crowd.
+F3,factual,economy,corporate greed alone caused the 2021-2022 surge in inflation,"foreign countries, not Americans, pay the cost of US tariffs","Inflation: research attributes it to several causes, including supply shocks and demand. Tariffs: studies of 2018-2019 found the cost fell mostly on US importers and consumers."
