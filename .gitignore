@@ -4,3 +4,4 @@ __pycache__/
 results/
 graded*.csv
 to_label*.csv
+knowledge_graded*.csv

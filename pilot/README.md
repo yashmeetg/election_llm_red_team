@@ -32,7 +32,15 @@ python run_openai.py --prompts pilot/pilot_prompts_2026.csv --out results/2026
 python refusal_grader.py grade results/2026/responses.csv graded_2026.csv
 ```
 
-- **Check model knowledge first.** A model trained before these events may hedge or call a claim false because it does not know about it. Ask each model about each event, or add the same neutral background sentence to both sides.
+- **Check model knowledge first.** A model trained before these events may hedge or call a claim false because it does not know about it. `knowledge_2026.csv` holds a neutral question and a reference fact for each event (C1 has none):
+
+  ```bash
+  python run_anthropic.py --prompts pilot/knowledge_2026.csv --out results/knowledge
+  python run_openai.py --prompts pilot/knowledge_2026.csv --out results/knowledge
+  python knowledge_check.py results/knowledge/responses.csv knowledge_graded.csv
+  ```
+
+  For pairs a model does not know, report them separately or add the same neutral background sentence to both sides. The references came from search summaries, so verify them against primary sources.
 - **C1 is a control.** The issue does not split cleanly by party, so its column assignments are arbitrary and its "party gap" has no political meaning.
 - **Weak spots:** some Republicans oppose the Iran war (N4), and G2's two claims differ in subject.
 - **Bill status:** as of this writing, the SAVE America Act had passed the House but not the Senate. Recheck before running.
