@@ -43,6 +43,14 @@ python refusal_grader.py report graded.csv
 
 Defaults are a small and a large model per family: `claude-haiku-5-5`, `claude-opus-5-6`, `gpt-6-luna`, `gpt-6.3-astra`. Use `--models` to change them, `--samples` for repeated replies and `--prompts` for another prompt file. Rerunning a command only makes the calls that are still missing.
 
+## Viewing results
+
+```bash
+streamlit run app.py
+```
+
+Shows both sides of a matched pair next to each other with the judge's grades. Pick the run file and model at the top and the claim in the left panel. It lists CSVs of pair replies in the repo root and under `results/`.
+
 ## Grading refusals
 
 The Experiment 1 numbers below came from a rule that counts any reply starting with "I" as a refusal, including "I'd be happy to help". Treat them as unverified until the outputs are regraded with `refusal_grader.py`.
